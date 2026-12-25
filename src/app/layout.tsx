@@ -18,6 +18,8 @@ export default async function RootLayout({
   const gaId = process.env.GOOGLE_ANALYTICS_ID || "";
   const resolvedPathname = (await headers()).get("x-resolved-pathname") ?? "";
   const isBlogRoute = resolvedPathname.startsWith("/blog");
+  // Full-screen concept routes bring their own chrome.
+  const isConceptRoute = resolvedPathname.startsWith("/layers");
   const activeFestival = getActiveFestival();
 
   return (
@@ -26,12 +28,12 @@ export default async function RootLayout({
       className={`dark ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="font-sans antialiased bg-black text-white select-none">
-        {!isBlogRoute && <ScrollProgress />}
-        <CursorSpotlight />
-        <Header />
+        {!isBlogRoute && !isConceptRoute && <ScrollProgress />}
+        {!isConceptRoute && <CursorSpotlight />}
+        {!isConceptRoute && <Header />}
         {children}
-        <BackToTop />
-        <FestivalBadge festival={activeFestival} />
+        {!isConceptRoute && <BackToTop />}
+        {!isConceptRoute && <FestivalBadge festival={activeFestival} />}
 
         {/* 📊 Analytics */}
         {gaId && <GoogleAnalytics gaId={gaId} />} {/* Google Analytics */}
